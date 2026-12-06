@@ -3,7 +3,7 @@
 **Activity Date Status** (`local_activitydatestatus`) é um plugin local para Moodle que transforma as datas nativas das atividades em informações mais claras de data exata e status relativo na página do curso, sem alterar regras de acesso, prazos ou sobreposições definidas pelo Moodle.
 
 > **Versão pública:** 1.0.0  
-> **Moodle:** 4.5–5.2  
+> **Moodle:** 4.5–5.3  
 > **Licença:** GNU GPL v3 ou posterior
 
 ## Principais recursos
