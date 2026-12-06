@@ -22,6 +22,8 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+defined('MOODLE_INTERNAL') || die();
+
 $functions = [
     'local_activitydatestatus_get_course_data' => [
         'classname' => 'local_activitydatestatus\\external\\get_course_data',
