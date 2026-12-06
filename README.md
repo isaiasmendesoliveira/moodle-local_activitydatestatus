@@ -6,7 +6,7 @@
 
 **Activity Date Status** (`local_activitydatestatus`) is a local plugin for Moodle LMS that turns native activity dates into clearer exact-date and relative-status information on the course page, while leaving scheduling, access rules, and user-specific overrides under Moodle's control.
 
-> **Public release:** 1.0.0  
+> **Public release:** 1.0.1  
 > **Moodle:** 4.5–5.3  
 > **License:** GNU GPL v3 or later
 
