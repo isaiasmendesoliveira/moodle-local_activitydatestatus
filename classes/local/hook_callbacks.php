@@ -48,16 +48,10 @@ final class hook_callbacks {
             return;
         }
 
-        $items = course_data::get_for_course((int) $COURSE->id);
-        if (!$items) {
-            return;
-        }
-
-        $locale = str_replace('_', '-', current_language());
         $PAGE->requires->js_call_amd(
             'local_activitydatestatus/course',
             'init',
-            [$items, time(), $locale]
+            [(int) $COURSE->id]
         );
     }
 }

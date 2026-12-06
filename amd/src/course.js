@@ -23,6 +23,8 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Ajax from 'core/ajax';
+
 const BLOCK_ATTRIBUTE = 'data-local-activitydatestatus';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const REFRESH_INTERVAL = 60000;
@@ -505,26 +507,36 @@ const render = (items, now, formatter) => {
 };
 
 /**
- * Initialise Activity Date Status on a Moodle course page.
+ * Load user-specific course data through Moodle's AJAX service.
+ *
+ * @param {Number} courseid Course id.
+ * @returns {Promise<Object>}
+ */
+const loadCourseData = (courseid) => Ajax.call([{
+    methodname: 'local_activitydatestatus_get_course_data',
+    args: {courseid},
+}])[0];
+
+/**
+ * Start rendering after the course payload has been loaded.
  *
  * Relative text is refreshed every minute using a server-time offset. Standard
  * Moodle AJAX activity replacements are handled through MutationObserver.
  *
- * @param {Array} items Activity payloads.
- * @param {Number} serverNow Server Unix timestamp at page generation.
- * @param {String} locale Moodle language converted to BCP-47 form.
+ * @param {Object} response AJAX response.
  */
-export const init = (items, serverNow, locale) => {
+const start = (response) => {
+    const items = response.items;
     if (!Array.isArray(items) || items.length === 0) {
         return;
     }
 
-    const serverOffsetMs = (Number(serverNow) * 1000) - Date.now();
+    const serverOffsetMs = (Number(response.servernow) * 1000) - Date.now();
     const currentServerTime = () => Math.floor((Date.now() + serverOffsetMs) / 1000);
     let formatter;
 
     try {
-        formatter = new Intl.RelativeTimeFormat(locale || undefined, {numeric: 'auto'});
+        formatter = new Intl.RelativeTimeFormat(response.locale || undefined, {numeric: 'auto'});
     } catch (error) {
         formatter = new Intl.RelativeTimeFormat(undefined, {numeric: 'auto'});
     }
@@ -550,4 +562,24 @@ export const init = (items, serverNow, locale) => {
         childList: true,
         subtree: true,
     });
+};
+
+/**
+ * Initialise Activity Date Status on a Moodle course page.
+ *
+ * Only the course id is passed through js_call_amd(). The activity payload is
+ * loaded through core/ajax to avoid Moodle's 1024-character AMD argument limit.
+ *
+ * @param {Number} courseid Course id.
+ * @returns {Promise<*>}
+ */
+export const init = (courseid) => {
+    const id = Number(courseid);
+    if (!Number.isInteger(id) || id <= 0) {
+        return Promise.resolve();
+    }
+
+    return loadCourseData(id)
+        .then(start)
+        .catch(() => null);
 };
